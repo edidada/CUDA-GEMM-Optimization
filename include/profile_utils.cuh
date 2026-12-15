@@ -209,9 +209,17 @@ void print_device_info()
     float const memory_size{static_cast<float>(device_prop.totalGlobalMem) /
                             (1 << 30)};
     std::cout << "Memory Size: " << memory_size << " GB" << std::endl;
+    // CUDA 13.0 removed cudaDeviceProp::memoryClockRate and
+    // cudaDeviceProp::memoryBusWidth; query the attributes instead.
+    int memory_clock_khz{0};
+    int memory_bus_width{0};
+    cudaDeviceGetAttribute(&memory_clock_khz, cudaDevAttrMemoryClockRate,
+                           device_id);
+    cudaDeviceGetAttribute(&memory_bus_width, cudaDevAttrGlobalMemoryBusWidth,
+                           device_id);
     float const peak_bandwidth{
-        static_cast<float>(2.0f * device_prop.memoryClockRate *
-                           (device_prop.memoryBusWidth / 8) / 1.0e6)};
+        static_cast<float>(2.0f * memory_clock_khz *
+                           (memory_bus_width / 8) / 1.0e6)};
     std::cout << "Peak Bandwitdh: " << peak_bandwidth << " GB/s" << std::endl;
     std::cout << std::endl;
 }
